@@ -1,0 +1,10 @@
+{
+  "both_correct": 294,
+  "both_wrong": 44,
+  "corrected": 47,
+  "new_errors": 15,
+  "chi2_corrected": 15.5,
+  "p_asymptotic": 8.250525389262228e-05,
+  "p_exact": 5.778372004920304e-05,
+  "caveat": "Nominal paired OOF test; overlapping fold training sets and post-hoc comparison limit confirmatory inference."
+}

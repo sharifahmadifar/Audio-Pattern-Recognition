@@ -1,0 +1,16 @@
+{
+  "main_predictions": 2400,
+  "ablation_predictions": 4000,
+  "overlapping_predictions": 2400,
+  "overlap_mismatches": 0,
+  "archived_combined_reproduction_fits": 10,
+  "archived_combined_reproduction_predictions": 800,
+  "archived_combined_reproduction_mismatches": 0,
+  "permutation_repeat_records_verified": 2050,
+  "permutation_summary_records_verified": 82,
+  "forest_folds_improved": 4,
+  "forest_folds_worse": 1,
+  "combined_ARI_higher_seeds": 20,
+  "combined_NMI_higher_seeds": 20,
+  "scope": "Archived prediction consistency and analysis recalculation; no supervised retraining or full-waveform extraction in this script."
+}

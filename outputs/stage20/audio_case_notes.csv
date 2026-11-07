@@ -1,0 +1,7 @@
+filename,transition,true_class,mfcc_prediction,combined_prediction,duration_seconds,rms,peak_amplitude,listening_notes,background_noise,possible_acoustic_similarity
+1-100032-A-0.wav,corrected,dog,clock_tick,dog,5.0,0.04154524696081593,0.9869989188912811,,,
+1-17565-A-12.wav,corrected,crackling_fire,clock_tick,crackling_fire,5.0,0.028412447013560053,0.7996693141725727,,,
+1-116765-A-41.wav,both_wrong,chainsaw,sea_waves,sea_waves,5.0,0.1736049570666048,0.8862508030682122,,,
+1-172649-A-40.wav,both_wrong,helicopter,chainsaw,rain,5.0,0.17813417979452673,0.8725404701940491,,,
+1-181071-A-40.wav,new_error,helicopter,helicopter,rain,5.0,0.10671392513708139,0.9212037874472754,,,
+2-141584-A-38.wav,new_error,clock_tick,clock_tick,crackling_fire,5.0,0.007964655298781933,0.24909178050370473,,,

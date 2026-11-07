@@ -1,0 +1,20 @@
+check,status,detail
+classification_summary.csv,PASS,Loaded 2 rows
+classification_fold_scores.csv,PASS,Loaded 10 rows
+classification_predictions.csv,PASS,Loaded 400 rows
+Five-fold structure,PASS,"folds=[1, 2, 3, 4, 5], models=['Random_Forest', 'SVM_RBF'], rows=10"
+Train/test sizes,PASS,Expected 320 training and 80 test files
+Model names,PASS,"Summary=['Random_Forest', 'SVM_RBF']; Folds=['Random_Forest', 'SVM_RBF']"
+Summary Random_Forest,PASS,Maximum difference: 0.000000
+Summary SVM_RBF,PASS,Maximum difference: 0.000000
+Prediction coverage,PASS,"Rows=400, unique filenames=400"
+Class labels,PASS,Found 10 true classes
+Accuracy match SVM_RBF,PASS,Difference=0.000000
+Accuracy match Random_Forest,PASS,Difference=0.000000
+Fold prediction coverage,PASS,"Counts={1: 80, 2: 80, 3: 80, 4: 80, 5: 80}"
+Fold scores SVM_RBF,PASS,Disagreeing folds: []
+Fold scores Random_Forest,PASS,Disagreeing folds: []
+Stage 11 report,PASS,Found
+Expected figures,PASS,Found 7/7. Missing: []
+Preprocessing leakage,MANUAL,Confirm scaler fitted only on training folds
+Protocol and citations,MANUAL,"Check ESC folds, feature definition, hyperparameters and professor's requirements"

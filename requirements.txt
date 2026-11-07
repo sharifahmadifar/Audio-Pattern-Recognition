@@ -1,0 +1,9 @@
+numpy
+pandas
+librosa
+soundfile
+scikit-learn
+matplotlib
+scipy
+tabulate
+reportlab

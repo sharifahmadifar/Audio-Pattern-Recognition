@@ -1,0 +1,11 @@
+{
+  "python": "3.12.14",
+  "sklearn": "1.8.0",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "permutations": 5,
+  "seed": "4200 + fold",
+  "features_sha256": "b6d1c470af69a8b75f75adb54ffb186377de4794945e05dca8ed85a4ab5fb350",
+  "predictions_sha256": "9118f32ebc61158b33cf2e0c53e50f1098bba2af8b0c56bcf1ed8becb57a11d3",
+  "script_sha256": "b8888617ae27f660c20e02ba3471cc132549c54e9f5ae83401d145c392b6f366"
+}

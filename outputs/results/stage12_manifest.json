@@ -1,0 +1,11 @@
+{
+  "python": "3.12.10",
+  "pandas": "3.1.0",
+  "sklearn": "1.9.1",
+  "source_sha256": {
+    "classification_summary.csv": "deef2de4a168404c5474671b50ecd0d739819faf0d9723290e48b1b43eeb1e4b",
+    "classification_fold_scores.csv": "65d7bb352365373cce331009845ea39b16224279bb7f377ce337c49b45438cd2",
+    "classification_predictions.csv": "995ab5881616703f04dffb283674a24368af32aebe794d0c2a6dc149c30c350a",
+    "ESC10_Final_Report.md": "f6a7f4fca56dd21286cc853d9aa185e908fd36645f9a2700b7f817165e8b1c27"
+  }
+}
