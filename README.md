@@ -2,7 +2,8 @@
 
 Current report: report/ESC10_Report_Sharif_Ahmadifar.pdf (5 pages).
 Affiliation: Dipartimento di Informatica, Università degli Studi di Milano.
-Extract the archive into its own folder, ESC10_Sharif_Ahmadifar_Final.
+Clone this repository and run the scripts from the project root.
+Audio examples are from ESC-50 (Piczak, 2015); see the original repository for per-clip licenses
 
 ## Analysis-to-script map
 Numeric prefixes are stable script identifiers; the table maps them to analysis names.
