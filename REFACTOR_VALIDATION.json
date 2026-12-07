@@ -1,0 +1,152 @@
+{
+  "stage_checks": [
+    {
+      "stage": "inspect",
+      "function": "inspect_dataset",
+      "file": "01_inspect_dataset.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "waveform",
+      "function": "waveform",
+      "file": "02_waveform.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "spectrogram",
+      "function": "spectrogram",
+      "file": "03_spectrogram.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "mfcc",
+      "function": "mfcc",
+      "file": "04_mfcc.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "features",
+      "function": "build_features",
+      "file": "05_build_features.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "cluster",
+      "function": "pca_kmeans",
+      "file": "06_pca_kmeans.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "classify",
+      "function": "classify",
+      "file": "07_classify.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "compare",
+      "function": "compare_models",
+      "file": "08_compare_models.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "folds",
+      "function": "fold_analysis",
+      "file": "09a_analyze_fold_results.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "errors",
+      "function": "error_analysis",
+      "file": "09b_analyze_errors.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "paired",
+      "function": "paired_comparison",
+      "file": "10_compare_models_paired.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "report_data",
+      "function": "generate_report_data",
+      "file": "11_generate_final_report.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "audit",
+      "function": "audit",
+      "file": "12_audit_experiment.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "submission",
+      "function": "prepare_submission",
+      "file": "13_prepare_submission.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "reproducibility",
+      "function": "reproducibility",
+      "file": "14_prepare_reproducibility.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "importance",
+      "function": "explainability",
+      "file": "15_explainability.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "verify",
+      "function": "verify_reproduction",
+      "file": "16_verify_feature_reproduction.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "feature_sets",
+      "function": "feature_set_comparison",
+      "file": "17_compare_feature_sets.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "group_importance",
+      "function": "group_importance",
+      "file": "18_explain_combined.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "ablation",
+      "function": "rms_ablation",
+      "file": "19_feature_ablation.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "audio_cases",
+      "function": "audio_cases",
+      "file": "20_prepare_audio_cases.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "report_analysis",
+      "function": "report_analysis",
+      "file": "21_report_analysis.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "silence",
+      "function": "silence_analysis",
+      "file": "22_analyze_silence.py",
+      "algorithm_ast_identical": true
+    },
+    {
+      "stage": "rms",
+      "function": "rms_diagnostics",
+      "file": "23_rms_diagnostics.py",
+      "algorithm_ast_identical": true
+    }
+  ],
+  "tests_passed": 15,
+  "saved_results_audit": "passed",
+  "unchanged_output_and_report_files": 146,
+  "full_audio_retraining_performed": false
+}

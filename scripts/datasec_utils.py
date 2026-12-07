@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-"""Shared implementation for the DataSEC environmental-sound project.
+"""Common helpers and command-line dispatch for the DataSEC project.
+
+Stage implementations are in their numbered Python files.
 
 The official DataSEC archive has no metadata CSV.  Its folder hierarchy is the
 annotation: ``DataSEC/<class>/<optional subclass>/<clip>.wav``.  This module
@@ -381,177 +383,26 @@ def evaluate(frame: pd.DataFrame, columns: list[str], destination: Path, label: 
     return score_frame, prediction_frame
 
 
-def inspect_dataset(args: argparse.Namespace) -> None:
-    root = resolve_data_root(args.data_dir)
-    manifest = discover_manifest(root, args.group_regex)
-    expected_subclasses=manifest.loc[manifest.subclass.ne(""),["category","subclass"]].drop_duplicates().shape[0]
-    if (len(manifest),manifest.category.nunique(),expected_subclasses)!=(4292,22,28):
-        raise ValueError(f"Expected complete DataSEC v4 (4292 clips, 22 classes, 28 subclasses); found {len(manifest)}, {manifest.category.nunique()}, {expected_subclasses}. Check extraction and version.")
-    ensure_dirs(MANIFEST.parent)
-    manifest.to_csv(MANIFEST, index=False)
-    class_summary = manifest.groupby("category", as_index=False).agg(
-        clips=("clip_id", "count"), subclasses=("subclass", lambda x: int(x[x.ne("")].nunique())),
-        duration_seconds=("duration_seconds", "sum"), min_duration_seconds=("duration_seconds", "min"),
-        max_duration_seconds=("duration_seconds", "max"),
-    )
-    class_summary.to_csv(MANIFEST.parent / "class_summary.csv", index=False)
-    summary = {"dataset": "DataSEC", "data_root": str(root), "n_clips": int(len(manifest)),
-               "n_classes": int(manifest.category.nunique()), "n_subclasses": count_subclasses(manifest),
-               "total_hours": float(manifest.duration_seconds.sum() / 3600), "sample_rates": sorted(manifest.source_sample_rate.unique().tolist()),
-               "split": {"method": manifest.attrs["split_method"], "group_basis": "byte-identical SHA-256 components" + (" plus verified source-regex IDs" if args.group_regex else ""), "n_unique_audio_hashes": int(manifest.audio_sha256.nunique()), "duplicate_groups": int(manifest.loc[manifest.audio_sha256.duplicated(keep=False), "audio_sha256"].nunique()), "extra_duplicate_files": int(manifest.audio_sha256.duplicated().sum()), "group_regex": args.group_regex, "n_groups": int(manifest.group.nunique()), "n_splits": 5, "shuffle": True, "random_state": SEED}}
-    (MANIFEST.parent / "dataset_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(json.dumps(summary, indent=2)); print("\nClass counts:\n", manifest.category.value_counts().sort_index().to_string())
-    print(f"\nSaved manifest: {MANIFEST}")
 
 
-def waveform(args: argparse.Namespace) -> None:
-    manifest = load_manifest(); root = resolve_data_root(args.data_dir); row = choose_example(manifest, args.category)
-    y, sr = load_audio(audio_path(row, root)); out = OUT / "figures"; ensure_dirs(out)
-    fig, ax = plt.subplots(figsize=(12, 4)); ax.plot(np.arange(len(y)) / sr, y, lw=.45, color="#245c7c")
-    ax.set(title=f"DataSEC waveform: {row.category}", xlabel="Time (s)", ylabel="Amplitude"); ax.grid(alpha=.25); fig.tight_layout()
-    target = out / f"{clean_name(row.category)}_waveform.png"; fig.savefig(target, dpi=180); plt.close(fig)
-    print(f"{row.clip_id}\ncategory={row.category}\nduration={len(y)/sr:.2f}s\nSaved {target}")
 
 
-def spectrogram(args: argparse.Namespace) -> None:
-    manifest = load_manifest(); root = resolve_data_root(args.data_dir); row = choose_example(manifest, args.category)
-    y, sr = load_audio(audio_path(row, root)); out = OUT / "figures"; ensure_dirs(out)
-    stft_db = librosa.amplitude_to_db(np.abs(librosa.stft(y, n_fft=N_FFT, hop_length=HOP)), ref=np.max)
-    mel_db = librosa.power_to_db(librosa.feature.melspectrogram(y=y, sr=sr, n_fft=N_FFT, hop_length=HOP, n_mels=128), ref=np.max)
-    for matrix, suffix, axis, title in [(stft_db, "spectrogram", "log", "STFT spectrogram"), (mel_db, "logmel", "mel", "Log-Mel spectrogram")]:
-        fig, ax = plt.subplots(figsize=(12, 5)); image = librosa.display.specshow(matrix, sr=sr, hop_length=HOP, x_axis="time", y_axis=axis, cmap="magma", ax=ax)
-        fig.colorbar(image, ax=ax, format="%+2.0f dB"); ax.set_title(f"DataSEC {row.category}: {title}"); fig.tight_layout()
-        fig.savefig(out / f"{clean_name(row.category)}_{suffix}.png", dpi=180); plt.close(fig)
-    print(f"Saved STFT and Log-Mel plots for {row.clip_id}")
 
 
-def mfcc(args: argparse.Namespace) -> None:
-    manifest = load_manifest(); root = resolve_data_root(args.data_dir); row = choose_example(manifest, args.category)
-    y, sr = load_audio(audio_path(row, root)); mfccs = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=N_MFCC, n_fft=N_FFT, hop_length=HOP, n_mels=N_MELS)
-    out = OUT / "features"; figures = OUT / "figures"; ensure_dirs(out, figures)
-    np.save(out / f"{clean_name(row.category)}_mfcc.npy", mfccs)
-    fig, ax = plt.subplots(figsize=(12, 5)); image = librosa.display.specshow(mfccs, sr=sr, hop_length=HOP, x_axis="time", cmap="magma", ax=ax)
-    fig.colorbar(image, ax=ax); ax.set(title=f"DataSEC MFCC: {row.category}", ylabel="MFCC coefficient"); fig.tight_layout()
-    fig.savefig(figures / f"{clean_name(row.category)}_mfcc.png", dpi=180); plt.close(fig)
-    print(f"MFCC shape: {mfccs.shape}; saved example for {row.clip_id}")
 
 
-def build_features(args: argparse.Namespace) -> None:
-    manifest = load_manifest(); root = resolve_data_root(args.data_dir)
-    if args.limit:
-        manifest = manifest.iloc[:args.limit].copy(); print(f"Smoke run limited to {len(manifest)} clips")
-    records, failures = [], []
-    for i, (_, row) in enumerate(manifest.iterrows(), start=1):
-        try:
-            records.append(extract_feature_record(row, root))
-        except Exception as exc:  # collect all bad files before stopping
-            failures.append({"clip_id": row.clip_id, "error": repr(exc)})
-        if i % 25 == 0 or i == len(manifest): print(f"Processed {i}/{len(manifest)} clips", flush=True)
-    ensure_dirs(FEATURES.parent)
-    if failures:
-        pd.DataFrame(failures).to_csv(FEATURES.parent / "feature_extraction_failures.csv", index=False)
-        raise RuntimeError(f"Feature extraction failed for {len(failures)} clips; see feature_extraction_failures.csv")
-    result = pd.DataFrame(records)
-    if not args.limit:
-        validate_feature_manifest(result, load_manifest())
-    destination = FEATURES if not args.limit else FEATURES.with_name("datasec_features_smoke.csv")
-    temporary = destination.with_suffix(".csv.tmp")
-    result.to_csv(temporary, index=False)
-    temporary.replace(destination)
-    print(f"Saved {len(result)} clips, {len(feature_columns(result))} features to {destination}")
 
 
-def pca_kmeans(args: argparse.Namespace) -> None:
-    frame = load_features(); columns = feature_columns(frame); X = StandardScaler().fit_transform(frame[columns])
-    stability=[]
-    for space, cols in [("MFCC", feature_columns(frame,("mfcc_",))), ("Combined", columns)]:
-        scaled=StandardScaler().fit_transform(frame[cols])
-        for seed in range(20):
-            assigned=KMeans(n_clusters=frame.category.nunique(),n_init=10,random_state=seed).fit_predict(scaled)
-            stability.append({"space":space,"seed":seed,"ARI":adjusted_rand_score(frame.category,assigned),"NMI":normalized_mutual_info_score(frame.category,assigned)})
-    ensure_dirs(OUT/"results")
-    stability=pd.DataFrame(stability); stability.to_csv(OUT/"results/clustering_seeds.csv",index=False)
-    stability.groupby("space")[["ARI","NMI"]].agg(["mean","std"]).to_csv(OUT/"results/clustering_stability.csv")
-    n_classes = frame.category.nunique(); pca = PCA(n_components=2, random_state=SEED); coords = pca.fit_transform(X)
-    clusters = KMeans(n_clusters=n_classes, n_init=20, random_state=SEED).fit_predict(X)
-    pd.crosstab(pd.Series(clusters,name="cluster"),frame.category).to_csv(OUT/"results/cluster_class_contingency.csv")
-    sample = min(2_000, len(frame)); rng = np.random.default_rng(SEED); indices = rng.choice(len(frame), size=sample, replace=False)
-    metrics = {"n_clips": len(frame), "n_features": len(columns), "n_classes": int(n_classes),
-               "pca_explained_variance": pca.explained_variance_ratio_.tolist(),
-               "silhouette_sample": float(silhouette_score(X[indices], clusters[indices])),
-               "adjusted_rand_index": float(adjusted_rand_score(frame.category, clusters)),
-               "normalized_mutual_information": float(normalized_mutual_info_score(frame.category, clusters))}
-    results = OUT / "results"; figures = OUT / "figures"; ensure_dirs(results, figures)
-    pd.DataFrame({"clip_id": frame.clip_id, "category": frame.category, "fold": frame.fold, "pc1": coords[:, 0], "pc2": coords[:, 1], "cluster": clusters}).to_csv(results / "datasec_pca_kmeans.csv", index=False)
-    (results / "datasec_clustering_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    for hue, title, file in [(frame.category, "DataSEC true classes", "datasec_pca_true_classes.png"), (clusters, "DataSEC K-Means clusters", "datasec_pca_kmeans_clusters.png")]:
-        fig, ax = plt.subplots(figsize=(12, 8)); unique = sorted(pd.unique(hue)); cmap = plt.get_cmap("tab20", len(unique))
-        for index, value in enumerate(unique):
-            mask = np.asarray(hue == value); ax.scatter(coords[mask, 0], coords[mask, 1], s=9, alpha=.68, color=cmap(index), label=str(value))
-        ax.set(title=title, xlabel="PC 1", ylabel="PC 2"); ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=6, ncol=2); ax.grid(alpha=.2); fig.tight_layout()
-        fig.savefig(figures / file, dpi=180); plt.close(fig)
-    print(json.dumps(metrics, indent=2))
 
 
-def classify(args: argparse.Namespace) -> None:
-    frame = load_features(); scores, predictions = evaluate(frame, feature_columns(frame), OUT / "results")
-    scores.to_csv(OUT / "results" / "classification_fold_scores.csv", index=False); predictions.to_csv(OUT / "results" / "classification_predictions.csv", index=False)
-    summary = scores.groupby(["feature_set", "model"], as_index=False).agg(
-        accuracy_mean=("accuracy", "mean"), accuracy_std=("accuracy", "std"), macro_f1_mean=("macro_f1", "mean"), macro_f1_std=("macro_f1", "std"),
-        folds=("fold", "count"), test_samples=("test_samples", "sum"))
-    summary.to_csv(OUT / "results" / "classification_summary.csv", index=False)
-    files = {path.relative_to(ROOT).as_posix(): sha256(path) for path in (MANIFEST, FEATURES)}
-    (OUT / "results/classification_inputs.json").write_text(json.dumps(files, indent=2), encoding="utf-8")
-    print(summary.to_string(index=False))
 
 
-def compare_models(args: argparse.Namespace) -> None:
-    results = OUT / "results"; summary = pd.read_csv(results / "classification_summary.csv")
-    fig, ax = plt.subplots(figsize=(8, 5)); x = np.arange(len(summary)); width = .36
-    ax.bar(x-width/2, summary.accuracy_mean, width, yerr=summary.accuracy_std, capsize=3, label="Accuracy")
-    ax.bar(x+width/2, summary.macro_f1_mean, width, yerr=summary.macro_f1_std, capsize=3, label="Macro-F1")
-    ax.set(xticks=x, xticklabels=summary.model, ylim=(0, 1.05), ylabel="Score", title="DataSEC stratified 5-fold model comparison"); ax.legend(); ax.grid(axis="y", alpha=.2); fig.tight_layout()
-    ensure_dirs(OUT / "figures"); fig.savefig(OUT / "figures" / "model_comparison.png", dpi=180); plt.close(fig)
 
 
-def fold_analysis(args: argparse.Namespace) -> None:
-    scores = pd.read_csv(OUT / "results" / "classification_fold_scores.csv")
-    figures = OUT / "figures"; ensure_dirs(figures)
-    for metric in ("accuracy", "macro_f1"):
-        fig, ax = plt.subplots(figsize=(8, 4.5))
-        for name, group in scores.groupby("model", sort=True): ax.plot(group.fold, group[metric], marker="o", label=name)
-        ax.set(title=f"DataSEC {metric.replace('_', ' ')} by held-out fold", xlabel="Fold", ylabel=metric.replace("_", " "), xticks=range(1, 6), ylim=(0, 1.05)); ax.grid(alpha=.25); ax.legend(); fig.tight_layout()
-        fig.savefig(figures / f"fold_{metric}.png", dpi=180); plt.close(fig)
-    scores.groupby("model")[["accuracy", "macro_f1"]].agg(["mean", "std", "min", "max"]).to_csv(OUT / "results" / "fold_score_descriptives.csv")
 
 
-def error_analysis(args: argparse.Namespace) -> None:
-    predictions = pd.read_csv(OUT / "results" / "classification_predictions.csv")
-    output = OUT / "results"; ensure_dirs(output)
-    summary = []
-    for model, group in predictions.groupby("model", sort=True):
-        errors = group[group.true_class != group.prediction].groupby(["true_class", "prediction"]).size().reset_index(name="count").sort_values("count", ascending=False)
-        errors.to_csv(output / f"{model}_confused_pairs.csv", index=False)
-        summary.append({"model": model, "errors": int(len(group) - (group.true_class == group.prediction).sum()), "total": int(len(group))})
-    pd.DataFrame(summary).to_csv(output / "error_summary.csv", index=False)
 
 
-def paired_comparison(args: argparse.Namespace) -> None:
-    predictions = pd.read_csv(OUT / "results" / "classification_predictions.csv")
-    left = predictions[predictions.model.eq("SVM_RBF")].set_index("clip_id")
-    right = predictions[predictions.model.eq("Random_Forest")].set_index("clip_id")
-    joined = left.join(right, lsuffix="_svm", rsuffix="_forest", how="inner", validate="one_to_one")
-    if len(joined) != len(left) or len(joined) != len(right):
-        raise ValueError("SVM and Random Forest prediction IDs differ")
-    if not joined.true_class_svm.eq(joined.true_class_forest).all() or not joined.fold_svm.eq(joined.fold_forest).all():
-        raise ValueError("True labels or folds differ between paired model predictions")
-    svm_correct = joined.true_class_svm == joined.prediction_svm; forest_correct = joined.true_class_svm == joined.prediction_forest
-    b, c = int((svm_correct & ~forest_correct).sum()), int((~svm_correct & forest_correct).sum())
-    pvalue = float(binomtest(min(b, c), n=b+c, p=.5, alternative="two-sided").pvalue) if b+c else 1.0
-    result = {"n_clips": int(len(joined)), "both_correct": int((svm_correct & forest_correct).sum()), "both_wrong": int((~svm_correct & ~forest_correct).sum()), "svm_only_correct": b, "forest_only_correct": c, "exact_mcnemar_pvalue": pvalue, "interpretation": "descriptive paired OOF comparison; overlapping CV training sets make the p-value nominal"}
-    (OUT / "results" / "paired_model_comparison.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    pd.DataFrame({"clip_id": joined.index, "true_class": joined.true_class_svm, "svm_prediction": joined.prediction_svm, "forest_prediction": joined.prediction_forest, "svm_correct": svm_correct, "forest_correct": forest_correct}).to_csv(OUT / "results" / "paired_model_predictions.csv", index=False)
-    print(json.dumps(result, indent=2))
 
 
 def diagnostic_baselines(manifest: pd.DataFrame) -> pd.DataFrame:
@@ -577,140 +428,16 @@ def diagnostic_baselines(manifest: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def generate_report_data(args: argparse.Namespace) -> None:
-    manifest, features = load_manifest(), load_features(); results = OUT / "results"; summary = pd.read_csv(results / "classification_summary.csv")
-    payload = {"dataset": "DataSEC", "n_clips": int(len(manifest)), "n_classes": int(manifest.category.nunique()), "n_subclasses": count_subclasses(manifest), "feature_count": len(feature_columns(features)), "split": json.loads((OUT / "metadata/dataset_summary.json").read_text())["split"], "models": summary.to_dict(orient="records")}
-    ensure_dirs(OUT / "report_analysis"); (OUT / "report_analysis" / "report_data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    diagnostic_baselines(manifest).to_csv(OUT / "report_analysis/baseline_fold_scores.csv", index=False)
-    print("Report data and diagnostic baselines prepared. Run report/build_report.py to create the PDF.")
 
 
-def audit(args: argparse.Namespace) -> None:
-    manifest, features = load_manifest(), load_features()
-    validate_split(manifest)
-    predictions = pd.read_csv(OUT / "results/classification_predictions.csv")
-    scores = pd.read_csv(OUT / "results/classification_fold_scores.csv")
-    summary = pd.read_csv(OUT / "results/classification_summary.csv")
-    errors = []
-    expected_models = set(models())
-    ids = set(manifest.clip_id)
-    def check(ok, message):
-        if not ok: errors.append(message)
-    try:
-        validate_feature_manifest(features, manifest)
-    except ValueError as exc:
-        errors.append(str(exc))
-    input_receipt = OUT / "results/classification_inputs.json"
-    if input_receipt.is_file():
-        expected_inputs = json.loads(input_receipt.read_text(encoding="utf-8"))
-        for path in (MANIFEST, FEATURES):
-            check(expected_inputs.get(path.relative_to(ROOT).as_posix()) == sha256(path),
-                  f"Classification inputs changed ({path.name}). Rerun stage 07.")
-    check(set(predictions.model) == expected_models, "missing or unexpected prediction models")
-    check(set(scores.model) == expected_models and set(summary.model) == expected_models, "missing score models")
-    check(not predictions.duplicated(["model", "clip_id"]).any(), "duplicate predictions")
-    check(not scores.duplicated(["model", "fold"]).any(), "duplicate fold scores")
-    check(not summary.model.duplicated().any(), "duplicate summary models")
-    check(len(scores) == 15 and len(summary) == 3, "wrong metric row counts")
-    ref = manifest.set_index("clip_id")
-    for name in sorted(expected_models):
-        part = predictions[predictions.model.eq(name)]
-        check(set(part.clip_id) == ids and len(part) == len(ids), f"{name}: incomplete or unknown prediction IDs")
-        if set(part.clip_id) != ids or part.clip_id.duplicated().any(): continue
-        aligned = part.set_index("clip_id").loc[ref.index]
-        check(np.array_equal(aligned.true_class, ref.category), f"{name}: labels differ")
-        check(np.array_equal(aligned.fold, ref.fold), f"{name}: folds differ")
-        check(set(aligned.prediction) <= set(ref.category), f"{name}: unknown predicted classes")
-        recomputed = []
-        for fold in range(1, 6):
-            q = aligned[ref.fold.eq(fold)]
-            acc = accuracy_score(q.true_class, q.prediction)
-            f1 = f1_score(q.true_class, q.prediction, labels=sorted(set(ref.category)), average="macro", zero_division=0)
-            recomputed.append((acc, f1))
-            stored = scores[scores.model.eq(name) & scores.fold.eq(fold)]
-            check(len(stored) == 1, f"{name}: missing fold {fold}")
-            if len(stored) == 1:
-                row = stored.iloc[0]
-                check(np.allclose([acc,f1],[row.accuracy,row.macro_f1],atol=1e-12,rtol=0), f"{name}: incorrect fold metrics")
-                check(row.test_samples == len(q) and row.train_samples == len(ref)-len(q), f"{name}: incorrect sample counts")
-        stored = summary[summary.model.eq(name)]
-        if len(stored) == 1:
-            values = np.array(recomputed); row = stored.iloc[0]
-            check(np.allclose([*values.mean(axis=0),*values.std(axis=0,ddof=1)], [row.accuracy_mean,row.macro_f1_mean,row.accuracy_std,row.macro_f1_std],atol=1e-12,rtol=0), f"{name}: incorrect summary metrics")
-        cm_path = OUT / "results" / f"combined_{name}_confusion_matrix.csv"
-        if cm_path.exists():
-            cm = pd.read_csv(cm_path,index_col=0); labels=sorted(set(ref.category))
-            check(list(cm.index)==labels and list(cm.columns)==labels and np.array_equal(cm.to_numpy(),confusion_matrix(aligned.true_class,aligned.prediction,labels=labels)), f"{name}: incorrect confusion matrix")
-        else: errors.append(f"{name}: missing confusion matrix")
-    result={"status":"failed" if errors else "passed","errors":errors,"n_clips":len(ids),"models":sorted(expected_models),"files_sha256":{x.relative_to(ROOT).as_posix():sha256(x) for x in [MANIFEST, FEATURES, OUT/"results/classification_predictions.csv",OUT/"results/classification_fold_scores.csv",OUT/"results/classification_summary.csv"]}}
-    ensure_dirs(OUT/"results"); (OUT/"results/audit.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
-    if errors: raise ValueError("Audit failed: " + "; ".join(errors))
-    print("Audit passed: all models, IDs, folds and metrics checked")
 
 
-def prepare_submission(args: argparse.Namespace) -> None:
-    audit(args)
-    target = ROOT.parent / "DataSEC_Sharif_Ahmadifar_Revised_Submission.zip"
-    excluded = {"data", "__pycache__", ".venv"}
-    allowed_dirs = {"scripts", "report", "tests", "outputs"}
-    allowed_files = {"README.md", "START_HERE_FA.md", "requirements.txt", "run_primary_pipeline.bat"}
-    allowed_suffixes = {".bat", ".csv", ".json", ".md", ".npy", ".pdf", ".png", ".py", ".tex", ".txt", ".wav"}
-    files = []
-    for path in sorted(ROOT.rglob("*")):
-        rel = path.relative_to(ROOT)
-        if not path.is_file() or excluded.intersection(rel.parts) or path.suffix not in allowed_suffixes:
-            continue
-        if (len(rel.parts) == 1 and path.name in allowed_files) or (len(rel.parts) > 1 and rel.parts[0] in allowed_dirs):
-            files.append(path)
-    inventory = ROOT / "FILE_MANIFEST.csv"
-    pd.DataFrame({
-        "relative_path": [path.relative_to(ROOT).as_posix() for path in files],
-        "bytes": [path.stat().st_size for path in files],
-        "sha256": [sha256(path) for path in files],
-    }).to_csv(inventory, index=False)
-    temporary = target.with_suffix(".zip.tmp")
-    try:
-        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
-            for path in [*files, inventory]:
-                archive.write(path, Path(ROOT.name) / path.relative_to(ROOT))
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
-    print(f"Created {target}")
 
 
-def reproducibility(args: argparse.Namespace) -> None:
-    payload = {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__, "scipy": scipy.__version__, "scikit_learn": sklearn.__version__, "librosa": librosa.__version__, "soundfile": sf.__version__, "soxr": version("soxr"), "matplotlib": matplotlib.__version__, "random_seed": SEED, "feature_parameters": {"target_sample_rate": TARGET_SR, "n_fft": N_FFT, "hop_length": HOP, "n_mels": N_MELS, "n_mfcc": N_MFCC, "resampler": "soxr_hq"}, "dataset": "DataSEC v4 (Zenodo record 23097290)"}
-    ensure_dirs(OUT / "results"); (OUT / "results" / "environment_lock.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(json.dumps(payload, indent=2))
 
 
-def explainability(args: argparse.Namespace) -> None:
-    frame = load_features(); columns = feature_columns(frame); X, y, folds = frame[columns].to_numpy(float), frame.category.to_numpy(), frame.fold.to_numpy(int)
-    rows = []
-    for name, estimator in models().items():
-        for fold in range(1, 6):
-            train, test = folds != fold, folds == fold; model = clone(estimator).fit(X[train], y[train])
-            importance = permutation_importance(model, X[test], y[test], scoring="f1_macro", n_repeats=args.repeats, random_state=SEED + fold, n_jobs=-1)
-            rows.extend({"model": name, "fold": fold, "feature": column, "importance_mean": float(mean), "importance_std": float(std), "repeats": args.repeats} for column, mean, std in zip(columns, importance.importances_mean, importance.importances_std))
-            print(f"Completed {name}, fold {fold}", flush=True)
-    output = OUT / "stage15"; ensure_dirs(output); values = pd.DataFrame(rows); values.to_csv(output / "permutation_importance_by_fold.csv", index=False)
-    summary = values.groupby(["model", "feature"], as_index=False).agg(importance_mean=("importance_mean", "mean"), importance_fold_std=("importance_mean", "std"), repeats=("repeats", "first")).sort_values(["model", "importance_mean"], ascending=[True, False]); summary.to_csv(output / "permutation_importance_summary.csv", index=False)
 
 
-def verify_reproduction(args: argparse.Namespace) -> None:
-    frame = load_features(); columns = feature_columns(frame); stored = pd.read_csv(OUT / "results" / "classification_predictions.csv"); X, y, folds = frame[columns].to_numpy(float), frame.category.to_numpy(), frame.fold.to_numpy(int); checks = []
-    for name, estimator in models().items():
-        reference = stored[stored.model.eq(name)].set_index("clip_id").loc[frame.clip_id]
-        reproduced = np.empty(len(frame), dtype=object)
-        for fold in range(1, 6):
-            train, test = folds != fold, folds == fold; reproduced[test] = clone(estimator).fit(X[train], y[train]).predict(X[test])
-        checks.append({"model": name, "n_predictions": len(frame), "mismatches": int((reproduced != reference.prediction.to_numpy()).sum())})
-    output = OUT / "results" / "prediction_reproduction.csv"; pd.DataFrame(checks).to_csv(output, index=False); print(pd.DataFrame(checks).to_string(index=False))
-    if any(c["mismatches"] for c in checks):
-        raise RuntimeError("Prediction reproduction mismatch; check the experiment environment and input hashes")
-    if args.from_audio:
-        verify_audio_features(frame, columns, resolve_data_root(args.data_dir))
 
 
 def verify_audio_features(frame: pd.DataFrame, columns: list[str], data_root: Path) -> None:
@@ -733,90 +460,32 @@ def verify_audio_features(frame: pd.DataFrame, columns: list[str], data_root: Pa
     print(f"Verified WAV hashes and {len(manifest) * len(columns):,} recomputed feature values.")
 
 
-def feature_set_comparison(args: argparse.Namespace) -> None:
-    frame = load_features(); sets = {"MFCC": feature_columns(frame, ("mfcc_",)), "Chroma": feature_columns(frame, ("chroma_",)), "Temporal_Spectral": feature_columns(frame, ("time_", "spec_")), "Combined": feature_columns(frame)}
-    score_parts, prediction_parts = [], []
-    for label, columns in sets.items():
-        scores, predictions = evaluate(frame, columns, OUT / "stage17", label); score_parts.append(scores); prediction_parts.append(predictions); print(f"Completed {label}")
-    scores, predictions = pd.concat(score_parts), pd.concat(prediction_parts)
-    summary = scores.groupby(["feature_set", "model"], as_index=False).agg(accuracy_mean=("accuracy", "mean"), accuracy_std=("accuracy", "std"), macro_f1_mean=("macro_f1", "mean"), macro_f1_std=("macro_f1", "std"))
-    summary.insert(2, "n_features", [len(sets[row.feature_set]) for row in summary.itertuples(index=False)])
-    scores.to_csv(OUT / "stage17" / "fold_scores.csv", index=False); predictions.to_csv(OUT / "stage17" / "predictions.csv", index=False); summary.to_csv(OUT / "stage17" / "summary.csv", index=False)
 
 
-def group_importance(args: argparse.Namespace) -> None:
-    frame = load_features(); groups = {"MFCC": feature_columns(frame, ("mfcc_",)), "Chroma": feature_columns(frame, ("chroma_",)), "Spectral": feature_columns(frame, ("spec_",)), "Temporal": feature_columns(frame, ("time_",))}; columns = feature_columns(frame); position = {col: i for i, col in enumerate(columns)}; X, y, folds = frame[columns].to_numpy(float), frame.category.to_numpy(), frame.fold.to_numpy(int); rng = np.random.default_rng(SEED); rows = []
-    for name, estimator in models().items():
-        for fold in range(1, 6):
-            train, test = folds != fold, folds == fold; model = clone(estimator).fit(X[train], y[train]); baseline = f1_score(y[test], model.predict(X[test]), average="macro", zero_division=0)
-            for group, cols in groups.items():
-                values = []
-                for _ in range(args.repeats):
-                    shuffled = X[test].copy(); shuffled[:, [position[c] for c in cols]] = shuffled[rng.permutation(len(shuffled))][:, [position[c] for c in cols]]
-                    values.append(baseline - f1_score(y[test], model.predict(shuffled), average="macro", zero_division=0))
-                rows.append({"model": name, "fold": fold, "group": group, "n_features": len(cols), "importance_mean": float(np.mean(values)), "importance_std": float(np.std(values)), "repeats": args.repeats})
-    output = OUT / "stage18"; ensure_dirs(output); values = pd.DataFrame(rows); values.to_csv(output / "group_permutation_importance_by_fold.csv", index=False); values.groupby(["model", "group", "n_features"], as_index=False).agg(importance_mean=("importance_mean", "mean"), importance_fold_std=("importance_mean", "std")).to_csv(output / "group_permutation_importance_summary.csv", index=False)
 
 
-def rms_ablation(args: argparse.Namespace) -> None:
-    frame = load_features(); full = feature_columns(frame); without_rms = [c for c in full if not c.startswith("time_02_")]
-    score_parts, prediction_parts = [], []
-    for label, columns in {"Combined": full, "Combined_without_RMS": without_rms}.items():
-        scores, predictions = evaluate(frame, columns, OUT / "stage19", label); score_parts.append(scores); prediction_parts.append(predictions)
-    scores, predictions = pd.concat(score_parts), pd.concat(prediction_parts); summary = scores.groupby(["feature_set", "model"], as_index=False).agg(accuracy_mean=("accuracy", "mean"), accuracy_std=("accuracy", "std"), macro_f1_mean=("macro_f1", "mean"), macro_f1_std=("macro_f1", "std")); summary.insert(2, "n_features", [len(full) if row.feature_set == "Combined" else len(without_rms) for row in summary.itertuples(index=False)])
-    output = OUT / "stage19"; scores.to_csv(output / "fold_scores.csv", index=False); predictions.to_csv(output / "predictions.csv", index=False); summary.to_csv(output / "summary.csv", index=False)
 
 
-def audio_cases(args: argparse.Namespace) -> None:
-    predictions = pd.read_csv(OUT / "results" / "classification_predictions.csv"); manifest = load_manifest(); root = resolve_data_root(args.data_dir)
-    svm = predictions[predictions.model.eq("SVM_RBF")]; errors = svm[svm.true_class != svm.prediction].sort_values(["true_class", "clip_id"]).drop_duplicates("true_class").head(args.n_cases)
-    if errors.empty: errors = svm.sort_values("clip_id").head(args.n_cases)
-    selection = errors.merge(manifest, on="clip_id", validate="one_to_one"); output = OUT / "stage20"; audio_out = output / "audio"; fig_out = output / "figures"; ensure_dirs(audio_out, fig_out)
-    for row in selection.itertuples(index=False):
-        source = audio_path(row, root); shutil.copy2(source, audio_out / (hashlib.sha256(row.clip_id.encode()).hexdigest()[:10]+"_"+Path(row.relative_path).name)); y, sr = load_audio(source)
-        fig, axes = plt.subplots(2, 1, figsize=(10, 5), sharex=True); axes[0].plot(np.arange(len(y))/sr, y, lw=.4); axes[0].set_ylabel("Amplitude"); librosa.display.specshow(librosa.amplitude_to_db(np.abs(librosa.stft(y, n_fft=N_FFT, hop_length=HOP)), ref=np.max), sr=sr, hop_length=HOP, x_axis="time", y_axis="log", cmap="magma", ax=axes[1]); axes[1].set_ylabel("Hz"); axes[1].set_xlabel("Time (s)"); fig.suptitle(f"True: {row.true_class} | SVM prediction: {row.prediction}"); fig.tight_layout(); fig.savefig(fig_out / f"{hashlib.sha256(row.clip_id.encode()).hexdigest()[:10]}_{clean_name(row.filename)}.png", dpi=180); plt.close(fig)
-    selection.to_csv(output / "audio_case_notes.csv", index=False)
 
 
-def report_analysis(args: argparse.Namespace) -> None:
-    predictions = pd.read_csv(OUT / "results" / "classification_predictions.csv"); summary = pd.read_csv(OUT / "results" / "classification_summary.csv")
-    best = summary.sort_values("macro_f1_mean", ascending=False).iloc[0]; group = predictions[predictions.model.eq(best.model)]
-    metrics = pd.DataFrame(classification_report(group.true_class, group.prediction, output_dict=True, zero_division=0)).T.reset_index(names="class")
-    output = OUT / "report_analysis"; ensure_dirs(output); metrics.to_csv(output / "per_class_metrics.csv", index=False)
-    analysis = {"best_model_by_mean_fold_macro_f1": best.to_dict(), "n_oof_predictions": int(len(group)), "note": "The selected model is a descriptive reporting choice; do not interpret post-selection metrics as an independent test."}
-    (output / "analysis_summary.json").write_text(json.dumps(analysis, indent=2), encoding="utf-8")
 
 
-def silence_analysis(args: argparse.Namespace) -> None:
-    frame = load_features(); root = resolve_data_root(args.data_dir); rows = []
-    for i, row in enumerate(frame.itertuples(index=False), start=1):
-        y, sr = load_audio(audio_path(row, root)); rms = librosa.feature.rms(y=y, frame_length=N_FFT, hop_length=HOP, center=False)[0]; peak = float(rms.max())
-        for threshold in (-30, -40, -50):
-            cutoff = peak * 10 ** (threshold / 20); rows.append({"clip_id": row.clip_id, "category": row.category, "fold": row.fold, "threshold_db": threshold, "silent_fraction": float(np.mean(rms < cutoff)), "time_rms_std": getattr(row, "time_02_std")})
-        if i % 50 == 0 or i == len(frame): print(f"Analysed {i}/{len(frame)} clips", flush=True)
-    data = pd.DataFrame(rows); output = OUT / "silence_analysis"; ensure_dirs(output); data.to_csv(output / "clip_silence_fractions.csv", index=False); stats = []
-    for threshold, part in data.groupby("threshold_db"):
-        for scope, group in [("ALL", part), *part.groupby("category")]:
-            valid = group.silent_fraction.nunique() > 1 and group.time_rms_std.nunique() > 1
-            stats.append({"scope": scope, "threshold_db": threshold, "n": len(group), "mean_silent_fraction": group.silent_fraction.mean(), "pearson_r": pearsonr(group.silent_fraction, group.time_rms_std).statistic if valid else np.nan, "spearman_rho": spearmanr(group.silent_fraction, group.time_rms_std).statistic if valid else np.nan, "status": "ok" if valid else "undefined_constant_variable"})
-    pd.DataFrame(stats).to_csv(output / "correlations.csv", index=False)
 
 
-def rms_diagnostics(args: argparse.Namespace) -> None:
-    frame = load_features(); full = feature_columns(frame); no_rms = [c for c in full if not c.startswith("time_02_")]; scores = []
-    for label, columns in {"Combined": full, "Combined_without_RMS": no_rms}.items():
-        fold_scores, _ = evaluate(frame, columns, OUT / "rms_diagnostics", label); scores.append(fold_scores)
-    values = pd.concat(scores); output = OUT / "rms_diagnostics"; ensure_dirs(output); values.to_csv(output / "fold_scores.csv", index=False); values.groupby(["feature_set", "model"], as_index=False).agg(accuracy_mean=("accuracy", "mean"), macro_f1_mean=("macro_f1", "mean")).to_csv(output / "summary.csv", index=False)
 
 
-STAGES = {
-    "inspect": inspect_dataset, "waveform": waveform, "spectrogram": spectrogram, "mfcc": mfcc, "features": build_features,
-    "cluster": pca_kmeans, "classify": classify, "compare": compare_models, "folds": fold_analysis, "errors": error_analysis,
-    "paired": paired_comparison, "report_data": generate_report_data, "audit": audit, "submission": prepare_submission,
-    "reproducibility": reproducibility, "importance": explainability, "verify": verify_reproduction, "feature_sets": feature_set_comparison,
-    "group_importance": group_importance, "ablation": rms_ablation, "audio_cases": audio_cases, "report_analysis": report_analysis,
-    "silence": silence_analysis, "rms": rms_diagnostics,
-}
+
+
+STAGES = {'inspect': ('01_inspect_dataset', 'inspect_dataset'), 'waveform': ('02_waveform', 'waveform'), 'spectrogram': ('03_spectrogram', 'spectrogram'), 'mfcc': ('04_mfcc', 'mfcc'), 'features': ('05_build_features', 'build_features'), 'cluster': ('06_pca_kmeans', 'pca_kmeans'), 'classify': ('07_classify', 'classify'), 'compare': ('08_compare_models', 'compare_models'), 'folds': ('09a_analyze_fold_results', 'fold_analysis'), 'errors': ('09b_analyze_errors', 'error_analysis'), 'paired': ('10_compare_models_paired', 'paired_comparison'), 'report_data': ('11_generate_final_report', 'generate_report_data'), 'audit': ('12_audit_experiment', 'audit'), 'submission': ('13_prepare_submission', 'prepare_submission'), 'reproducibility': ('14_prepare_reproducibility', 'reproducibility'), 'importance': ('15_explainability', 'explainability'), 'verify': ('16_verify_feature_reproduction', 'verify_reproduction'), 'feature_sets': ('17_compare_feature_sets', 'feature_set_comparison'), 'group_importance': ('18_explain_combined', 'group_importance'), 'ablation': ('19_feature_ablation', 'rms_ablation'), 'audio_cases': ('20_prepare_audio_cases', 'audio_cases'), 'report_analysis': ('21_report_analysis', 'report_analysis'), 'silence': ('22_analyze_silence', 'silence_analysis'), 'rms': ('23_rms_diagnostics', 'rms_diagnostics')}
+
+
+def __getattr__(name):
+    """Compatibility for existing callers; stage implementations stay in stage files."""
+    from importlib import import_module
+    for module_name, function_name in STAGES.values():
+        if name == function_name:
+            return getattr(import_module(module_name), function_name)
+    raise AttributeError(name)
 
 
 def run(stage: str) -> None:
@@ -834,7 +503,9 @@ def run(stage: str) -> None:
         value = getattr(args, flag)
         if value is not None and value < 1:
             parser.error(f"--{flag.replace('_', '-')} must be positive")
-    STAGES[stage](args)
+    from importlib import import_module
+    module_name, function_name = STAGES[stage]
+    getattr(import_module(module_name), function_name)(args)
 
 
 if __name__ == "__main__":

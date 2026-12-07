@@ -61,3 +61,13 @@ The RBF SVM has the highest mean macro-F1 (0.8008) and accuracy (0.8861). MLP re
 nested-CV SVM tuning, logistic regression / 5-NN / histogram gradient boosting, one-vs-rest ROC/AUC (`roc_svm.pdf`),
 single-feature permutation, a nearest-neighbour file-number probe and an ordered-block 5-fold sensitivity analysis. The ordered-block difference does not measure source leakage directly: filename proximity has not been verified as a source identifier. The inner tuning uses clip-stratified folds and lacks source-disjoint validation.
 The ordered-block outputs bundled here were corrected to keep one byte-identical pair on the same side of each split. All stage-24 outputs, including this sensitivity analysis, were recomputed in the pinned scikit-learn 1.9.1 environment, the same version as the primary results.
+
+## Code layout (refactored)
+
+Each numbered stage file contains its own implementation, rather than a three-line wrapper.
+`datasec_utils.py` contains common audio/metadata helpers, feature extraction primitives,
+model construction and cross-fold evaluation reused by multiple experiments, and CLI dispatch.
+Existing imports of stage functions remain compatible through lazy dispatch.
+Stage 24, numerical outputs, report sources and PDFs are unchanged.
+See `STRUCTURE_GUIDE_FA.md` for replacement instructions and the stage-to-function map,
+and `REFACTOR_VALIDATION.json` for validation. No full audio retraining was performed.
