@@ -1,0 +1,4 @@
+model,errors,total
+MLP,584,4292
+Random_Forest,662,4292
+SVM_RBF,489,4292

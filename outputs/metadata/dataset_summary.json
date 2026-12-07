@@ -1,0 +1,23 @@
+{
+  "dataset": "DataSEC",
+  "data_root": "data",
+  "n_clips": 4292,
+  "n_classes": 22,
+  "n_subclasses": 28,
+  "total_hours": 17.414275778055558,
+  "sample_rates": [
+    44100
+  ],
+  "split": {
+    "method": "StratifiedGroupKFold",
+    "group_basis": "byte-identical SHA-256 components",
+    "n_unique_audio_hashes": 4290,
+    "duplicate_groups": 2,
+    "extra_duplicate_files": 2,
+    "group_regex": null,
+    "n_groups": 4290,
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  }
+}

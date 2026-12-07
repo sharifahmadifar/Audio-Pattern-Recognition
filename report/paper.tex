@@ -1,0 +1,122 @@
+% Legacy primary-results template. The reviewed submission source is latex/main.tex.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{amsmath,booktabs,graphicx,url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\title{Environmental Sound Classification on DataSEC v4 with Hand-Crafted Audio Features}
+\author{\IEEEauthorblockN{Sharif Ahmadifar}
+\IEEEauthorblockA{Dipartimento di Informatica, Universit\`a degli Studi di Milano\\
+Audio Pattern Recognition}}
+\maketitle
+
+\begin{abstract}
+Environmental sound classification helps identify sources in outdoor noise monitoring. We extract 76 cepstral, chroma, spectral and temporal statistics from @@CLIPS@@ DataSEC v4 clips and use k-means and principal component analysis to examine the feature space. In five-fold cross-validation with identical audio files grouped together, an RBF support vector machine reaches @@BEST_ACC@@ mean accuracy and @@BEST_F1@@ mean macro-F1, ahead of a random forest and a multilayer perceptron. K-means yields an adjusted Rand index of @@ARI@@, indicating limited agreement with the class labels. @@ABSTRACT_FINDINGS@@ The evaluation describes performance on this collection under the project split.
+\end{abstract}
+
+\begin{IEEEkeywords}
+environmental sound classification, DataSEC, MFCC, model explainability, k-means
+\end{IEEEkeywords}
+
+\section{Introduction}
+Outdoor noise measurements can describe how loud a scene is. Classifying individual sound events can add a source label to these readings, for example to distinguish road traffic from aircraft or machinery when reviewing a monitoring campaign. The task here is to assign one label to each audio clip containing a curated event. Real-time detection in continuous audio would require timing annotations and a different evaluation.
+
+ESC-50 established a benchmark for environmental sound recognition using fixed-length clips and folds grouped by recording source \cite{piczak}. Piczak also evaluated convolutional networks on time-frequency inputs \cite{piczakcnn}. DataSEC extends this setting to outdoor noise assessment, with variable-length recordings and an imbalanced distribution over 22 classes \cite{datasecpaper}. This work compares three standard classifiers using the same fixed-size features and held-out folds. Feature-family comparisons and permutation tests show which parts of the input help classification and how much the fitted model relies on them.
+
+\section{Materials and methods}
+\subsection{Data and evaluation split}
+We use the versioned \texttt{DATASEC.zip} archive distributed with DataSEC v4 \cite{datasec}. It contains @@CLIPS@@ mono WAV files at 44.1~kHz from @@CLASSES@@ classes and @@SUBCLASSES@@ subclasses. The manifest totals @@HOURS@@~h from the individual WAV durations; the repository description lists 18~h 26~min. The folder hierarchy supplies the labels. The target is the top-level class. Voices accounts for @@VOICES@@ clips (@@VOICE_PCT@@\%), and Music contains @@MUSIC@@ clips.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+    processbox/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,inner sep=4pt},
+    node distance=3.5mm, >=Stealth]
+\node[processbox] (wav) {WAV clips $\to$ mono at 22.05 kHz};
+\node[processbox,below=of wav] (features) {Frame descriptors $\to$ 76 clip statistics};
+\node[processbox,below=7mm of features,xshift=-22mm] (cluster) {Standardize all clips\\k-means and PCA};
+\node[processbox,below=7mm of features,xshift=22mm] (train) {Split each fold\\Fit scaler and model on training};
+\node[processbox,below=of train] (test) {Predict held-out clips\\Metrics and permutation};
+\draw[->] (wav)--(features);
+\draw[->] (features)--(cluster);
+\draw[->] (features)--(train);
+\draw[->] (train)--(test);
+\end{tikzpicture}
+\caption{The exploratory and supervised analyses share per-clip descriptors. The exploratory scaler and PCA are outside the supervised pipeline.}
+\label{fig:method}
+\end{figure}
+
+We use a fixed, shuffled five-fold \texttt{@@SPLIT@@} split with seed 42. The project defines its own benchmark split. The release identifies classes by filename and folder and has no complete map of original recordings. We group files with matching SHA-256 digests before splitting. Among @@HASHES@@ distinct hashes, @@DUPLICATES@@ occur on multiple files. The folds retain every file and count repeated copies in the clip-level metrics. The held-out fold sizes range from @@FOLD_MIN@@ to @@FOLD_MAX@@, and each fold contains all 22 classes.
+
+\subsection{Feature extraction and clustering}
+Each full clip is loaded as mono and resampled to 22,050~Hz. Frame descriptors use a 2,048-sample analysis window and a 512-sample hop (92.9 and 23.2~ms). Twenty MFCCs, including coefficient zero, are computed from 64 log-Mel bands. We add 12 STFT chroma bins, four spectral descriptors (centroid, bandwidth, 85\% roll-off and flatness), zero-crossing rate and root-mean-square (RMS) energy. The mean and population standard deviation of each descriptor over frames give 40 MFCC, 24 chroma, eight spectral and four temporal dimensions. Clip duration is reserved for a diagnostic baseline.
+
+We apply k-means to the full standardized 76-dimensional feature vectors with $k=22$, 20 starts and seed 42. PCA provides a two-dimensional view of the same feature vectors. Adjusted Rand index (ARI) and normalized mutual information (NMI) measure agreement with the original labels. Silhouette uses 2,000 clips sampled with seed 42. We also compare the combined and MFCC-only representations across seeds 0--19, each with 10 starts.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.94\textwidth]{figures/projection.pdf}
+\caption{The same PCA coordinates show the reference labels (a) and k-means cluster assignments (b). Colors identify classes and cluster IDs independently. K-means fits the full standardized feature vectors.}
+\label{fig:pca}
+\end{figure*}
+
+\subsection{Supervised models and metrics}
+The RBF SVM uses $C=10$, \texttt{gamma=scale}, and inverse-frequency class weights \cite{svm}. The random forest uses 400 trees and \texttt{balanced\_subsample} weights \cite{rf}. The MLP has ReLU layers of 256 and 128 units, Adam optimization, $\alpha=10^{-3}$, a 500-iteration limit and early stopping on a 10\% internal validation split. SVM and MLP fit a separate standardizer on each outer training fold. The validation split for MLP early stopping is internal to the outer training fold and uses clip-level stratification.
+
+All models share the same held-out folds and fixed settings. Accuracy measures the fraction of correct predictions. Macro-F1 averages the harmonic mean of precision and recall with equal weight for each class. We report the mean and sample standard deviation over folds. Confusion and per-class analyses pool the individual held-out predictions. A majority-class predictor and a class-balanced RBF SVM using only log-duration provide diagnostics on the same folds.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{figures/confusion.pdf}
+\caption{RBF SVM confusion matrix from pooled held-out predictions. Values are percentages within each true-class row. Cells at 12\% or above are labeled.}
+\label{fig:confusion}
+\end{figure*}
+
+\section{Results and analysis}
+\subsection{Feature-space clustering}
+The first two components capture @@PCA_VAR@@\% of the standardized variance (Fig.~\ref{fig:pca}). At seed 42, k-means yields ARI @@ARI@@, NMI @@NMI@@ and a silhouette of @@SILHOUETTE@@. The low silhouette and overlap in the projection indicate that the feature geometry offers limited separation under k-means. Across 20 seeds, mean ARI and NMI were @@STABILITY_COMBINED@@ for the combined features and @@STABILITY_MFCC@@ for MFCCs. The variation in ARI across seeds shows the sensitivity of the result to initialization.
+
+
+
+\subsection{Classifier comparison and errors}
+\begin{table}[!t]
+\centering
+\caption{Mean and sample SD over held-out folds}
+\label{tab:models}
+\begin{tabular}{lcc}
+\toprule
+Model & Accuracy & Macro-F1 \\
+\midrule
+@@MODEL_ROWS@@
+\bottomrule
+\end{tabular}
+\end{table}
+
+The RBF SVM has the highest mean macro-F1 (Table~\ref{tab:models}), and it classifies @@CORRECT@@ of @@CLIPS@@ clips correctly out of fold. Its fold SD measures variation across this split. The majority-class predictor's accuracy reflects the prevalence of Voices, and its low macro-F1 shows the effect of missing the other classes. The duration-only model's macro-F1 is @@DURATION_F1@@ even though duration does not describe the sound itself. In this archive all Music clips are 30 seconds, illustrating how collection decisions can create class cues.
+
+Figure~\ref{fig:confusion} summarizes the pooled predictions of the SVM. @@CLASS_ERRORS@@ The mean F1 over the other 20 classes is @@WITHOUT_F1@@ when Voices and Music are excluded from the per-class average. All class-level precision and recall counts still come from the full 22-class predictions. @@PAIR_RESULTS@@
+
+
+
+\subsection{Feature comparisons and model explainability}
+@@FEATURE_COMPARISON@@
+
+@@IMPORTANCE@@
+
+@@RMS_ANALYSIS@@
+
+\section{Discussion and conclusion}
+The best model in these experiments is the RBF SVM with all 76 features. MFCCs are the strongest individual feature family in the controlled comparisons, and the full representation remains useful after removing RMS. The gap between classifier results and k-means agreement suggests that supervised boundaries make better use of these descriptors on DataSEC than grouping by Euclidean distance alone. Pooling temporal statistics keeps the input compact but discards the ordering of events within each clip, which may help explain weak results for some machinery and transport classes.
+
+Prior ESC-50 work tests fixed-length clips with source-grouped folds \cite{piczak,piczakcnn}. Its published scores correspond to a different label set and data split. Here, SHA-256 grouping isolates byte-identical copies. Different edits of a source recording may still occur in distinct folds. The DataSEC authors describe assembling recordings from several sources and repurposing existing datasets for Voices and Music \cite{datasecpaper}. This source structure, variable duration and uneven class support limit what the reported scores establish about new microphones, locations and recording sessions. All ablations and model comparisons reuse the same folds. A source-disjoint evaluation with a verified recording map would address this limitation.
+
+\begin{thebibliography}{00}
+\bibitem{piczak} K. J. Piczak, ``ESC: Dataset for environmental sound classification,'' in \emph{Proc. ACM Multimedia}, 2015, pp. 1015--1018, doi: 10.1145/2733373.2806390.
+\bibitem{piczakcnn} K. J. Piczak, ``Environmental sound classification with convolutional neural networks,'' in \emph{Proc. IEEE MLSP}, 2015, pp. 1--6, doi: 10.1109/MLSP.2015.7324337.
+\bibitem{datasecpaper} L. Fredianelli \emph{et al.}, ``Environmental noise dataset for sound event classification and detection,'' \emph{Scientific Data}, vol. 12, art. 1712, 2025, doi: 10.1038/s41597-025-05991-w.
+\bibitem{datasec} L. Fredianelli \emph{et al.}, ``DataSEC -- Dataset for Sound Event Classification of environmental noise,'' Zenodo, v4, Oct. 2026, doi: 10.5281/zenodo.23097290.
+\bibitem{svm} C. Cortes and V. Vapnik, ``Support-vector networks,'' \emph{Mach. Learn.}, vol. 20, pp. 273--297, 1995, doi: 10.1007/BF00994018.
+\bibitem{rf} L. Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol. 45, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+\end{thebibliography}
+\end{document}

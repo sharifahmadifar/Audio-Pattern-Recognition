@@ -1,0 +1,9 @@
+{
+  "n_clips": 4292,
+  "both_correct": 3514,
+  "both_wrong": 373,
+  "svm_only_correct": 289,
+  "forest_only_correct": 116,
+  "exact_mcnemar_pvalue": 3.87058075836999e-18,
+  "interpretation": "descriptive paired OOF comparison; overlapping CV training sets make the p-value nominal"
+}

@@ -1,0 +1,12 @@
+{
+  "n_clips": 4292,
+  "n_features": 76,
+  "n_classes": 22,
+  "pca_explained_variance": [
+    0.30434207028198246,
+    0.08885036640717787
+  ],
+  "silhouette_sample": 0.0713982339704626,
+  "adjusted_rand_index": 0.23647308098806583,
+  "normalized_mutual_information": 0.4908896308117615
+}

@@ -1,0 +1,176 @@
+true_class,prediction,count
+Vehicle idling,Vehicle pass-by,24
+Train,Vehicle pass-by,22
+Vacuum cleaner fan and hairdryer,Workshop,21
+Propeller aircrafts,Vehicle pass-by,15
+Vehicle pass-by,Vehicle idling,13
+Propeller aircrafts,Jet aircrafts,12
+Workshop,Lawn mower brush cutter and olive shaker,12
+Lawn mower brush cutter and olive shaker,Workshop,11
+Workshop,Vacuum cleaner fan and hairdryer,11
+Train,Thunder fireworks and gunshot,11
+Vehicle pass-by,Propeller aircrafts,10
+Jet aircrafts,Propeller aircrafts,10
+Thunder fireworks and gunshot,Jet aircrafts,9
+Vehicle idling,Workshop,8
+Vehicle pass-by,Workshop,8
+Vehicle idling,Lawn mower brush cutter and olive shaker,8
+Workshop,Vehicle pass-by,7
+Voices,Music,7
+Chicken coop,Dog barkings and howlings,6
+Vacuum cleaner fan and hairdryer,Vehicle pass-by,6
+Vacuum cleaner fan and hairdryer,Lawn mower brush cutter and olive shaker,6
+Dog barkings and howlings,Chicken coop,6
+Vehicle pass-by,Train,6
+Glass breaking,Workshop,6
+Jet aircrafts,Thunder fireworks and gunshot,6
+Lawn mower brush cutter and olive shaker,Vehicle pass-by,6
+Sirens and alarms,Workshop,6
+Music,Propeller aircrafts,6
+Sirens and alarms,Chicken coop,5
+Workshop,Vehicle idling,5
+Train,Lawn mower brush cutter and olive shaker,5
+Vehicle idling,Train,5
+Vacuum cleaner fan and hairdryer,Vehicle idling,5
+Vehicle pass-by,Music,5
+Cicadas and crickets,Workshop,5
+Chicken coop,Sirens and alarms,5
+Voices,Vehicle pass-by,5
+Propeller aircrafts,Voices,4
+Vehicle idling,Propeller aircrafts,4
+Vehicle pass-by,Lawn mower brush cutter and olive shaker,4
+Vehicle pass-by,Thunder fireworks and gunshot,4
+Vacuum cleaner fan and hairdryer,Thunder fireworks and gunshot,4
+Train,Jet aircrafts,4
+Train,Vehicle idling,4
+Thunder fireworks and gunshot,Propeller aircrafts,4
+Workshop,Glass breaking,4
+Workshop,Thunder fireworks and gunshot,4
+Propeller aircrafts,Train,4
+Music,Voices,4
+Music,Bells,4
+Propeller aircrafts,Vehicle idling,4
+Vacuum cleaner fan and hairdryer,Glass breaking,3
+Lawn mower brush cutter and olive shaker,Vacuum cleaner fan and hairdryer,3
+Sirens and alarms,Music,3
+Cat fights and moans,Crows seagulls and magpies,3
+Bells,Horn,3
+Bells,Sirens and alarms,3
+Bells,Cicadas and crickets,3
+Birds,Workshop,3
+Cicadas and crickets,Birds,3
+Cat fights and moans,Dog barkings and howlings,3
+Crows seagulls and magpies,Sirens and alarms,3
+Vehicle idling,Vacuum cleaner fan and hairdryer,3
+Jet aircrafts,Train,3
+Lawn mower brush cutter and olive shaker,Voices,3
+Music,Sirens and alarms,3
+Propeller aircrafts,Music,3
+Thunder fireworks and gunshot,Vehicle idling,3
+Thunder fireworks and gunshot,Voices,3
+Sirens and alarms,Dog barkings and howlings,3
+Sirens and alarms,Crows seagulls and magpies,3
+Music,Horn,3
+Vacuum cleaner fan and hairdryer,Propeller aircrafts,3
+Vehicle pass-by,Voices,3
+Horn,Bells,3
+Voices,Thunder fireworks and gunshot,3
+Horn,Workshop,2
+Jet aircrafts,Voices,2
+Horn,Dog barkings and howlings,2
+Cicadas and crickets,Sirens and alarms,2
+Chicken coop,Cat fights and moans,2
+Bells,Birds,2
+Workshop,Propeller aircrafts,2
+Workshop,Cicadas and crickets,2
+Train,Propeller aircrafts,2
+Vacuum cleaner fan and hairdryer,Bells,2
+Workshop,Horn,2
+Sirens and alarms,Cat fights and moans,2
+Sirens and alarms,Horn,2
+Propeller aircrafts,Wind turbine,2
+Propeller aircrafts,Workshop,2
+Sirens and alarms,Cicadas and crickets,2
+Sirens and alarms,Bells,2
+Thunder fireworks and gunshot,Birds,2
+Thunder fireworks and gunshot,Vehicle pass-by,2
+Lawn mower brush cutter and olive shaker,Vehicle idling,2
+Lawn mower brush cutter and olive shaker,Train,2
+Crows seagulls and magpies,Workshop,2
+Crows seagulls and magpies,Cat fights and moans,2
+Glass breaking,Birds,2
+Dog barkings and howlings,Sirens and alarms,2
+Crows seagulls and magpies,Chicken coop,2
+Dog barkings and howlings,Voices,2
+Cat fights and moans,Chicken coop,2
+Cat fights and moans,Music,2
+Glass breaking,Vacuum cleaner fan and hairdryer,2
+Birds,Lawn mower brush cutter and olive shaker,1
+Birds,Vehicle idling,1
+Bells,Dog barkings and howlings,1
+Bells,Music,1
+Birds,Glass breaking,1
+Glass breaking,Propeller aircrafts,1
+Glass breaking,Lawn mower brush cutter and olive shaker,1
+Dog barkings and howlings,Crows seagulls and magpies,1
+Crows seagulls and magpies,Vehicle pass-by,1
+Crows seagulls and magpies,Music,1
+Crows seagulls and magpies,Dog barkings and howlings,1
+Crows seagulls and magpies,Thunder fireworks and gunshot,1
+Crows seagulls and magpies,Birds,1
+Cicadas and crickets,Lawn mower brush cutter and olive shaker,1
+Cicadas and crickets,Vacuum cleaner fan and hairdryer,1
+Cat fights and moans,Sirens and alarms,1
+Cicadas and crickets,Crows seagulls and magpies,1
+Cicadas and crickets,Vehicle idling,1
+Birds,Vehicle pass-by,1
+Birds,Voices,1
+Cat fights and moans,Birds,1
+Bells,Propeller aircrafts,1
+Birds,Cicadas and crickets,1
+Lawn mower brush cutter and olive shaker,Propeller aircrafts,1
+Horn,Propeller aircrafts,1
+Horn,Music,1
+Horn,Vehicle pass-by,1
+Horn,Vacuum cleaner fan and hairdryer,1
+Horn,Crows seagulls and magpies,1
+Propeller aircrafts,Thunder fireworks and gunshot,1
+Jet aircrafts,Vehicle pass-by,1
+Jet aircrafts,Lawn mower brush cutter and olive shaker,1
+Music,Dog barkings and howlings,1
+Music,Lawn mower brush cutter and olive shaker,1
+Music,Thunder fireworks and gunshot,1
+Music,Train,1
+Music,Workshop,1
+Thunder fireworks and gunshot,Vacuum cleaner fan and hairdryer,1
+Thunder fireworks and gunshot,Train,1
+Thunder fireworks and gunshot,Dog barkings and howlings,1
+Sirens and alarms,Vehicle pass-by,1
+Sirens and alarms,Voices,1
+Sirens and alarms,Glass breaking,1
+Propeller aircrafts,Lawn mower brush cutter and olive shaker,1
+Sirens and alarms,Birds,1
+Train,Vacuum cleaner fan and hairdryer,1
+Thunder fireworks and gunshot,Workshop,1
+Train,Workshop,1
+Train,Voices,1
+Vacuum cleaner fan and hairdryer,Birds,1
+Vacuum cleaner fan and hairdryer,Cicadas and crickets,1
+Vacuum cleaner fan and hairdryer,Crows seagulls and magpies,1
+Vacuum cleaner fan and hairdryer,Horn,1
+Vehicle idling,Thunder fireworks and gunshot,1
+Vehicle idling,Music,1
+Vehicle idling,Jet aircrafts,1
+Vacuum cleaner fan and hairdryer,Wind turbine,1
+Vacuum cleaner fan and hairdryer,Voices,1
+Vehicle pass-by,Jet aircrafts,1
+Vehicle idling,Wind turbine,1
+Vehicle pass-by,Crows seagulls and magpies,1
+Voices,Jet aircrafts,1
+Voices,Chicken coop,1
+Vehicle pass-by,Vacuum cleaner fan and hairdryer,1
+Vehicle pass-by,Sirens and alarms,1
+Workshop,Crows seagulls and magpies,1
+Wind turbine,Vehicle pass-by,1
+Voices,Vehicle idling,1
+Workshop,Train,1

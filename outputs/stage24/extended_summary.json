@@ -1,0 +1,164 @@
+{
+  "primary_svm": {
+    "accuracy_mean": 0.8860674443910765,
+    "accuracy_std": 0.0029995267937113074,
+    "macro_f1_mean": 0.8007879225781146,
+    "macro_f1_std": 0.004331930166681604
+  },
+  "nn_probe": {
+    "weighted_nn_adjacent": 0.20410065237651445,
+    "weighted_chance": 0.045085041938490215,
+    "n_groups": 40,
+    "n_clips": 4292,
+    "groups_above_chance": 40
+  },
+  "ordered_block": [
+    {
+      "model": "SVM_RBF",
+      "split": "ordered_block_duplicate_safe",
+      "accuracy_mean": 0.8511004759805351,
+      "accuracy_std": 0.03005932768503146,
+      "macro_f1_mean": 0.7400699244869553,
+      "macro_f1_std": 0.04165829461868551
+    },
+    {
+      "model": "Random_Forest",
+      "split": "ordered_block_duplicate_safe",
+      "accuracy_mean": 0.8145006403592078,
+      "accuracy_std": 0.02449442292168871,
+      "macro_f1_mean": 0.6807050859713425,
+      "macro_f1_std": 0.03899475946940765
+    },
+    {
+      "model": "MLP",
+      "split": "ordered_block_duplicate_safe",
+      "accuracy_mean": 0.8411971152833004,
+      "accuracy_std": 0.022459761912981806,
+      "macro_f1_mean": 0.720732522904376,
+      "macro_f1_std": 0.03092249009097422
+    }
+  ],
+  "ordered_block_note": "Exact SHA-256 duplicates kept in one fold; scikit-learn 1.9.1. Filename blocks are a sensitivity split, not verified recording sources.",
+  "tuned_svm": {
+    "accuracy_mean": 0.8821074540515751,
+    "accuracy_std": 0.005987550072316652,
+    "macro_f1_mean": 0.8000352566390075,
+    "macro_f1_std": 0.006096867090611214,
+    "chosen": [
+      {
+        "fold": 1,
+        "svc__C": 10.0,
+        "svc__gamma": 0.003947368421052632
+      },
+      {
+        "fold": 2,
+        "svc__C": 10.0,
+        "svc__gamma": 0.013157894736842105
+      },
+      {
+        "fold": 3,
+        "svc__C": 10.0,
+        "svc__gamma": 0.003947368421052632
+      },
+      {
+        "fold": 4,
+        "svc__C": 10.0,
+        "svc__gamma": 0.013157894736842105
+      },
+      {
+        "fold": 5,
+        "svc__C": 10.0,
+        "svc__gamma": 0.003947368421052632
+      }
+    ]
+  },
+  "extra": [
+    {
+      "model": "Logistic_regression",
+      "accuracy_mean": 0.8438963830116333,
+      "accuracy_std": 0.008818407966453076,
+      "macro_f1_mean": 0.7457687649080164,
+      "macro_f1_std": 0.013399109996201575
+    },
+    {
+      "model": "kNN_k5",
+      "accuracy_mean": 0.8476246299296358,
+      "accuracy_std": 0.0036609657222282754,
+      "macro_f1_mean": 0.7380508962770589,
+      "macro_f1_std": 0.008401485107207668
+    },
+    {
+      "model": "HistGradientBoosting",
+      "accuracy_mean": 0.8772107209825487,
+      "accuracy_std": 0.008147106324651834,
+      "macro_f1_mean": 0.7870521316125805,
+      "macro_f1_std": 0.008537345325180206
+    }
+  ],
+  "auc": {
+    "macro_auc": 0.9795459220248293,
+    "min": {
+      "class": "Vacuum cleaner fan and hairdryer",
+      "auc_mean": 0.9507858591651954,
+      "auc_std": 0.02128913866860452
+    },
+    "max": {
+      "class": "Wind turbine",
+      "auc_mean": 1.0,
+      "auc_std": 0.0
+    },
+    "n_above_0_95": 22
+  },
+  "top_features": [
+    {
+      "feature": "mfcc_04_mean",
+      "drop_mean": 0.022892894569517628,
+      "drop_fold_std": 0.006228624800213601
+    },
+    {
+      "feature": "mfcc_01_std",
+      "drop_mean": 0.018955588159530773,
+      "drop_fold_std": 0.00962059686598673
+    },
+    {
+      "feature": "mfcc_03_std",
+      "drop_mean": 0.017815392058984185,
+      "drop_fold_std": 0.006467384524906055
+    },
+    {
+      "feature": "mfcc_02_mean",
+      "drop_mean": 0.014435917860696765,
+      "drop_fold_std": 0.007641661809249128
+    },
+    {
+      "feature": "mfcc_05_std",
+      "drop_mean": 0.011625904434910034,
+      "drop_fold_std": 0.007371056447934733
+    },
+    {
+      "feature": "mfcc_03_mean",
+      "drop_mean": 0.011472980927130375,
+      "drop_fold_std": 0.008864471448984262
+    },
+    {
+      "feature": "mfcc_01_mean",
+      "drop_mean": 0.010837056470875591,
+      "drop_fold_std": 0.009393351043079323
+    },
+    {
+      "feature": "mfcc_07_mean",
+      "drop_mean": 0.009530367781016836,
+      "drop_fold_std": 0.007335261238085896
+    },
+    {
+      "feature": "mfcc_02_std",
+      "drop_mean": 0.009439139903133475,
+      "drop_fold_std": 0.007663295207813513
+    },
+    {
+      "feature": "mfcc_05_mean",
+      "drop_mean": 0.008766940749241597,
+      "drop_fold_std": 0.0040694827480994645
+    }
+  ]
+}

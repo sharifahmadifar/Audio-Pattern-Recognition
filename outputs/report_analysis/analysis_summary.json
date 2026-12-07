@@ -1,0 +1,14 @@
+{
+  "best_model_by_mean_fold_macro_f1": {
+    "feature_set": "combined",
+    "model": "SVM_RBF",
+    "accuracy_mean": 0.8860674443910765,
+    "accuracy_std": 0.002999526793711301,
+    "macro_f1_mean": 0.8007879225781146,
+    "macro_f1_std": 0.004331930166681607,
+    "folds": 5,
+    "test_samples": 4292
+  },
+  "n_oof_predictions": 4292,
+  "note": "The selected model is a descriptive reporting choice; do not interpret post-selection metrics as an independent test."
+}

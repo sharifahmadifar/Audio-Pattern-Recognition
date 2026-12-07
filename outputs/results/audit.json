@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "errors": [],
+  "n_clips": 4292,
+  "models": [
+    "MLP",
+    "Random_Forest",
+    "SVM_RBF"
+  ],
+  "files_sha256": {
+    "outputs/metadata/datasec_manifest.csv": "a8ba967a0801d5fa23a9580b31e6fff9ce69211a15660e23099967e2af2244eb",
+    "outputs/features/datasec_features.csv": "54e66d911a7ae82a830d8da8611476896bf49bcc0a47cd6e54cd8629a13b9687",
+    "outputs/results/classification_predictions.csv": "0f55b9689045e70cd057a513823cf4bfb550849020099025ef0e7a98ae8ab70d",
+    "outputs/results/classification_fold_scores.csv": "eeb6251d699e4a86b2667694e98bd260298cfe1ceedaaf5022617171eb55d781",
+    "outputs/results/classification_summary.csv": "5b8d2e302b97115409464e642664fd7182ed646cf67ebccd073e50fcc7cfac55"
+  }
+}

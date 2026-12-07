@@ -1,6 +1,0 @@
-{
-  "allclose": true,
-  "rtol": 1e-05,
-  "atol": 1e-06,
-  "max_absolute_difference": 1.5087890631093615e-05
-}

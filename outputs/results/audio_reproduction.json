@@ -1,0 +1,25 @@
+{
+  "dataset_archive": "DATASEC.zip",
+  "archive_md5_verified": true,
+  "n_audio_features_checked": 326192,
+  "previous_feature_table_outside_tolerance": {
+    "clips": 290,
+    "values": 2684
+  },
+  "revised_feature_table": {
+    "n_clips": 4292,
+    "n_features_per_clip": 76,
+    "values_outside_tolerance": 0,
+    "clips_outside_tolerance": 0,
+    "rtol": 2e-05,
+    "atol": 1e-06,
+    "max_absolute_delta": 0.0,
+    "folds_reproduced": true,
+    "wav_sha256_matches": true,
+    "wav_metadata_matches": true,
+    "archive_md5": "11e0ae0098ecf3d982ab5f7375c56844",
+    "zenodo_record": 23097290,
+    "status": "passed"
+  },
+  "verification": "Independent feature extraction from the official WAVs; compared against the revised table by clip ID and feature name."
+}

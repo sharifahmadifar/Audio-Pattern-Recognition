@@ -1,0 +1,51 @@
+{
+  "dataset": "DataSEC",
+  "n_clips": 4292,
+  "n_classes": 22,
+  "n_subclasses": 28,
+  "feature_count": 76,
+  "split": {
+    "method": "StratifiedGroupKFold",
+    "group_basis": "byte-identical SHA-256 components",
+    "n_unique_audio_hashes": 4290,
+    "duplicate_groups": 2,
+    "extra_duplicate_files": 2,
+    "group_regex": null,
+    "n_groups": 4290,
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "models": [
+    {
+      "feature_set": "combined",
+      "model": "MLP",
+      "accuracy_mean": 0.8639291635799203,
+      "accuracy_std": 0.009890888808814084,
+      "macro_f1_mean": 0.7586273622190259,
+      "macro_f1_std": 0.023112450242661186,
+      "folds": 5,
+      "test_samples": 4292
+    },
+    {
+      "feature_set": "combined",
+      "model": "Random_Forest",
+      "accuracy_mean": 0.845756843079311,
+      "accuracy_std": 0.008160144359321518,
+      "macro_f1_mean": 0.7493491683270153,
+      "macro_f1_std": 0.01764845130688833,
+      "folds": 5,
+      "test_samples": 4292
+    },
+    {
+      "feature_set": "combined",
+      "model": "SVM_RBF",
+      "accuracy_mean": 0.8860674443910765,
+      "accuracy_std": 0.002999526793711301,
+      "macro_f1_mean": 0.8007879225781146,
+      "macro_f1_std": 0.004331930166681607,
+      "folds": 5,
+      "test_samples": 4292
+    }
+  ]
+}

@@ -1,7 +1,0 @@
-filename,fold,true_class,mfcc_prediction,combined_prediction,transition,listening_notes,background_noise,possible_acoustic_similarity
-1-100032-A-0.wav,1,dog,clock_tick,dog,corrected,,,
-1-17565-A-12.wav,1,crackling_fire,clock_tick,crackling_fire,corrected,,,
-1-116765-A-41.wav,1,chainsaw,sea_waves,sea_waves,both_wrong,,,
-1-172649-A-40.wav,1,helicopter,chainsaw,rain,both_wrong,,,
-1-181071-A-40.wav,1,helicopter,helicopter,rain,new_error,,,
-2-141584-A-38.wav,2,clock_tick,clock_tick,crackling_fire,new_error,,,

@@ -1,0 +1,23 @@
+,Bells,Birds,Cat fights and moans,Chicken coop,Cicadas and crickets,Crows seagulls and magpies,Dog barkings and howlings,Glass breaking,Horn,Jet aircrafts,Lawn mower brush cutter and olive shaker,Music,Propeller aircrafts,Sirens and alarms,Thunder fireworks and gunshot,Train,Vacuum cleaner fan and hairdryer,Vehicle idling,Vehicle pass-by,Voices,Wind turbine,Workshop
+Bells,26,5,1,6,1,3,0,0,0,2,2,1,3,11,1,0,0,0,0,4,0,1
+Birds,2,44,1,0,8,4,0,1,0,0,1,0,0,1,0,0,1,0,0,2,0,4
+Cat fights and moans,0,2,27,3,0,8,2,0,3,0,0,0,0,2,0,0,0,1,1,1,0,0
+Chicken coop,2,1,5,11,0,3,1,0,3,0,0,1,0,7,4,0,0,0,5,15,0,0
+Cicadas and crickets,2,5,0,0,53,4,0,1,0,0,0,1,0,1,0,0,1,0,0,1,0,5
+Crows seagulls and magpies,1,4,3,0,1,77,0,1,4,0,1,0,0,3,0,0,1,0,5,2,0,3
+Dog barkings and howlings,0,0,1,0,0,0,37,0,1,2,0,0,0,2,8,0,1,1,5,12,0,0
+Glass breaking,1,0,0,0,0,0,0,94,0,0,1,0,0,0,1,0,1,0,0,1,0,10
+Horn,3,0,1,0,1,8,2,0,17,0,0,0,0,7,0,0,1,0,7,9,1,0
+Jet aircrafts,0,1,0,0,0,0,5,0,0,56,1,10,15,1,6,1,0,2,3,2,0,0
+Lawn mower brush cutter and olive shaker,0,0,0,0,0,2,0,0,0,0,76,3,0,0,0,1,12,6,4,3,0,20
+Music,0,0,2,0,0,3,1,0,2,17,3,172,8,0,4,1,1,2,4,20,1,4
+Propeller aircrafts,1,0,0,0,0,0,2,0,0,7,1,11,35,1,7,1,0,2,19,8,10,3
+Sirens and alarms,5,0,4,4,1,10,3,0,2,3,0,7,1,53,0,0,0,0,11,0,0,1
+Thunder fireworks and gunshot,0,1,1,1,0,1,8,1,0,6,2,6,3,0,161,1,1,3,8,26,3,2
+Train,0,0,0,0,0,3,0,0,1,0,3,5,3,2,7,6,0,6,23,5,0,3
+Vacuum cleaner fan and hairdryer,2,2,0,0,0,3,0,1,1,1,9,0,2,0,4,0,16,12,6,0,0,36
+Vehicle idling,0,0,0,0,0,0,0,0,0,0,7,4,7,0,1,1,13,47,18,5,1,8
+Vehicle pass-by,2,0,0,0,0,3,5,1,0,2,11,2,7,5,8,7,5,10,124,16,1,8
+Voices,2,0,0,0,0,0,0,1,2,0,0,9,1,2,7,0,0,0,7,1869,0,0
+Wind turbine,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,97,0
+Workshop,0,3,0,0,3,4,0,12,1,0,9,6,0,0,2,0,15,5,2,3,0,153

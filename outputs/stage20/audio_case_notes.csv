@@ -1,7 +1,7 @@
-filename,transition,true_class,mfcc_prediction,combined_prediction,duration_seconds,rms,peak_amplitude,listening_notes,background_noise,possible_acoustic_similarity
-1-100032-A-0.wav,corrected,dog,clock_tick,dog,5.0,0.04154524696081593,0.9869989188912811,,,
-1-17565-A-12.wav,corrected,crackling_fire,clock_tick,crackling_fire,5.0,0.028412447013560053,0.7996693141725727,,,
-1-116765-A-41.wav,both_wrong,chainsaw,sea_waves,sea_waves,5.0,0.1736049570666048,0.8862508030682122,,,
-1-172649-A-40.wav,both_wrong,helicopter,chainsaw,rain,5.0,0.17813417979452673,0.8725404701940491,,,
-1-181071-A-40.wav,new_error,helicopter,helicopter,rain,5.0,0.10671392513708139,0.9212037874472754,,,
-2-141584-A-38.wav,new_error,clock_tick,clock_tick,crackling_fire,5.0,0.007964655298781933,0.24909178050370473,,,
+feature_set,model,fold_x,clip_id,true_class,prediction,relative_path,filename,category,subclass,source_sample_rate,duration_seconds,audio_sha256,group,fold_y
+combined,SVM_RBF,3,Bells/Bells-0004.wav,Bells,Crows seagulls and magpies,Bells/Bells-0004.wav,Bells-0004.wav,Bells,,44100,25.326803,3c25d0e70038da26c0740ec7263e320418ea312251f219d9d5e78460accb23d3,component_3,3
+combined,SVM_RBF,5,Birds/Birds-0002.wav,Birds,Lawn mower brush cutter and olive shaker,Birds/Birds-0002.wav,Birds-0002.wav,Birds,,44100,5.0,fcb9f579a65a189a2b0e35a38c6711eaad931aa208c8c43de0bf3ba15cf8380f,component_68,5
+combined,SVM_RBF,1,Cat fights and moans/Cat fights and moans-0004.wav,Cat fights and moans,Chicken coop,Cat fights and moans/Cat fights and moans-0004.wav,Cat fights and moans-0004.wav,Cat fights and moans,,44100,2.680249,12b18d2b0feff475962cf8c6960676e3a598038944c4cca2f8555b7d79ca45b6,component_139,1
+combined,SVM_RBF,5,Chicken coop/Chicken coop-0004.wav,Chicken coop,Dog barkings and howlings,Chicken coop/Chicken coop-0004.wav,Chicken coop-0004.wav,Chicken coop,,44100,14.243968,cae6aa1bbe4e784bf0e2bedfbdf15210f431d0421104b3a2af59d39f8904049b,component_189,5
+combined,SVM_RBF,1,Cicadas and crickets/Cicadas/Cicadas-0004.wav,Cicadas and crickets,Vehicle idling,Cicadas and crickets/Cicadas/Cicadas-0004.wav,Cicadas-0004.wav,Cicadas and crickets,Cicadas,44100,5.0,66bea025f6a3fef1d9e92b74bc307cadd090d741420823d727d3eb6b333225e1,component_247,1
+combined,SVM_RBF,3,Crows seagulls and magpies/Crows/Crows-0047.wav,Crows seagulls and magpies,Dog barkings and howlings,Crows seagulls and magpies/Crows/Crows-0047.wav,Crows-0047.wav,Crows seagulls and magpies,Crows,44100,21.601224,d695c31114efc091436256ed8cc1e8aaa47beecdb66325a9f83eb88898f6df99,component_364,3
